@@ -3,15 +3,15 @@
 @theme {
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
-  --color-paper: #f4f0e6;
-  --color-paper-2: #ebe6da;
-  --color-ink: #171816;
-  --color-plate: #1a2420;
-  --color-plate-2: #24312c;
-  --color-mist: #6e6a62;
-  --color-signal: #d84a32;
-  --color-moss: #2f6f55;
-  --color-line: #d9d3c6;
+  --color-paper: #1b1140;
+  --color-paper-2: #2a1a5c;
+  --color-ink: #f6f1ea;
+  --color-plate: #120c28;
+  --color-plate-2: #1a1238;
+  --color-mist: #cbbfe0;
+  --color-signal: #ffe14a;
+  --color-moss: #cbbfe0;
+  --color-line: #f6f1ea2e;
 }
 
 html,
@@ -44,6 +44,16 @@ textarea,
 select {
   font: inherit;
   color: inherit;
+}
+
+#root {
+  box-shadow: inset 0 0 0 8px var(--color-signal);
+}
+
+h1,
+.contents a {
+  font-family: var(--font-serif);
+  font-weight: 400;
 }
 
 .wordmark {

@@ -87,31 +87,31 @@ export function Plate({
               transition={spring}
             >
               <span className="relative block h-7 w-5">
-                <span className={`absolute left-1/2 top-0 h-3.5 w-3.5 -translate-x-1/2 rounded-full ${on ? "bg-signal" : "bg-paper"}`} />
-                <span className="absolute left-1/2 top-3 h-4 w-px -translate-x-1/2 bg-paper" />
+                <span className={`absolute left-1/2 top-0 h-3.5 w-3.5 -translate-x-1/2 rounded-full ${on ? "bg-signal" : "bg-ink"}`} />
+                <span className="absolute left-1/2 top-3 h-4 w-px -translate-x-1/2 bg-ink" />
               </span>
             </motion.button>
           );
         })}
       </div>
-      <div className="absolute left-4 top-4 z-10 flex items-center gap-2 text-[12px] text-paper">
-        <Link to="/" className="border border-paper/30 bg-plate/80 px-3 py-2">
+      <div className="absolute left-4 top-4 z-10 flex items-center gap-2 text-[12px] text-ink">
+        <Link to="/" className="border border-ink/30 bg-plate/80 px-3 py-2">
           {look.neighborhood}, {look.city}
         </Link>
-        <div className="flex border border-paper/30 bg-plate/80">
+        <div className="flex border border-ink/30 bg-plate/80">
           {[1, 2, 5].map((n) => (
             <button
               key={n}
               type="button"
               onClick={() => setRadius(n)}
-              className={`px-3 py-2 ${radius === n ? "bg-paper text-ink" : "text-paper"}`}
+              className={`px-3 py-2 ${radius === n ? "bg-signal text-paper" : ""}`}
             >
               {n === 1 ? "Walk" : `${n} mi`}
             </button>
           ))}
         </div>
       </div>
-      <p className="absolute bottom-4 left-4 z-10 text-[11px] uppercase tracking-[0.18em] text-paper/70">
+      <p className="absolute bottom-4 left-4 z-10 text-[11px] uppercase tracking-[0.18em] text-ink/70">
         Within {radius === 1 ? "a short walk" : `${radius} miles`} of home in {look.neighborhood}, {look.city}
         {route ? " · on the way" : ""}
       </p>

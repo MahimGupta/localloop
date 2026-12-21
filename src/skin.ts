@@ -9,7 +9,7 @@ export const skins = {
     place: "Birch",
     lane: "14 Birch Lane, Austin",
     park: "BIRCH PARK",
-    signal: "#d84a32",
+    signal: "#ffe14a",
   },
   harbor: {
     id: "harbor" as const,
@@ -19,7 +19,7 @@ export const skins = {
     place: "Harbor",
     lane: "9 Harbor Street, Portland",
     park: "HARBOR PARK",
-    signal: "#1d6a7a",
+    signal: "#8fd4ff",
   },
 };
 

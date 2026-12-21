@@ -56,7 +56,7 @@ export function Home() {
           <p className="wordmark text-3xl">{look.word}</p>
         </header>
         <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-mist">{look.city}</p>
-        <h1 className="mt-2 max-w-3xl text-5xl leading-[0.95] tracking-tight lg:text-7xl">Find help in {look.neighborhood}</h1>
+        <h1 className="mt-2 max-w-4xl text-6xl leading-[0.88] tracking-tight lg:text-8xl">Find help in {look.neighborhood}</h1>
         <p className="mt-4 max-w-lg text-lg text-mist">
           {look.neighborhood} is a neighborhood in {look.city}. People who live here book the plumber, the cleaner, or the dog walker who already works these blocks. The price and the next open time are on the card.
         </p>
@@ -94,11 +94,11 @@ export function Home() {
             })}
           </div>
         )}
-        <div className="mt-8 flex gap-3 overflow-x-auto pb-2">
-          {trades.map((t) => (
-            <Link key={t.id} to={`/t/${t.id}`} className="w-40 shrink-0">
-              <img src={t.photo} alt="" className="h-28 w-40 object-cover" />
-              <p className="mt-2 text-sm">{t.name}</p>
+        <div className="contents mt-10 border-t border-line">
+          {trades.map((t, i) => (
+            <Link key={t.id} to={`/t/${t.id}`} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+              <span className="text-4xl leading-none lg:text-6xl">{t.name}</span>
+              <span className="num text-sm text-signal">0{i + 1}</span>
             </Link>
           ))}
         </div>
