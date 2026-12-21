@@ -18,6 +18,7 @@ export function Profile() {
   const [slotId, setSlotId] = useState(pro?.slots.find((s) => !s.gone)?.id ?? "");
   const [jobName, setJobName] = useState(pro?.jobs[0]?.name ?? "");
   const [note, setNote] = useState("");
+  const [draftOn, setDraftOn] = useState(true);
   const [arrive, setArrive] = useState("Text on arrival");
   const [booking, setBooking] = useState<Booking | null>(null);
 
@@ -34,21 +35,27 @@ export function Profile() {
 
   const slot = pro.slots.find((s) => s.id === slotId) ?? pro.slots[0];
   const job = pro.jobs.find((j) => j.name === jobName) ?? pro.jobs[0];
+  const price = store.priceOf(pro.id, job.name, job.price);
   const saved = store.saved.includes(pro.id);
   const liveSlot = slot.gone ? pro.slots.find((s) => !s.gone) ?? slot : slot;
+  const localReviews = store.bookings.filter((b) => b.proId === pro.id && b.review && b.id !== "past-elena");
 
   function confirm() {
     const chosen = slot.gone ? liveSlot : slot;
     const next: Booking = {
       id: `job-${Date.now()}`,
       proId: pro!.id,
+      who: "Maya Chen",
+      mine: true,
       job: job.name,
-      price: job.price,
+      price,
       when: chosen.label,
       iso: chosen.iso,
       status: "confirmed",
       note,
       address: "14 Birch Lane",
+      arrive,
+      thread: note.trim() ? [{ from: "resident", text: note.trim() }] : [],
     };
     store.addBooking(next);
     setBooking(next);
@@ -95,7 +102,7 @@ export function Profile() {
                 <p>{j.name}</p>
                 {j.note && <p className="mt-1 max-w-sm text-sm text-mist">{j.note}</p>}
               </div>
-              <p className="num text-lg">{money(j.price)}</p>
+              <p className="num text-lg">{money(store.priceOf(pro.id, j.name, j.price))}</p>
             </div>
           ))}
         </div>
@@ -128,6 +135,14 @@ export function Profile() {
         <section className="mt-8">
           <h2 className="text-[11px] uppercase tracking-[0.18em] text-mist">From the block</h2>
           <ul className="mt-3">
+            {localReviews.map((b) => (
+              <li key={b.id} className="border-t border-line py-4">
+                <p className="text-sm">
+                  Maya, 14 Birch · {b.job} · {b.review?.stars}
+                </p>
+                <p className="mt-2 leading-relaxed">{b.review?.text}</p>
+              </li>
+            ))}
             {pro.reviews.map((r) => (
               <li key={r.name + r.job} className="border-t border-line py-4">
                 <p className="text-sm">
@@ -149,7 +164,7 @@ export function Profile() {
             className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto bg-paper p-5 lg:left-auto lg:right-0 lg:top-0 lg:max-h-none lg:w-[420px]"
           >
             <div className="flex items-baseline justify-between">
-              <p className="text-sm text-mist">{job.name} · {money(job.price)}</p>
+            <p className="text-sm text-mist">{job.name} · {money(price)}</p>
               <button type="button" onClick={() => setOpen(false)} className="text-sm">
                 Close
               </button>
@@ -197,6 +212,19 @@ export function Profile() {
                   Anything {pro.name.split(" ")[0]} should know
                   <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full resize-none border border-line bg-paper p-3 text-ink" />
                 </label>
+                {draftOn && suggest(pro.trade, store.need) && !note && (
+                  <div className="mt-3 border border-line p-3 text-sm">
+                    <p>{suggest(pro.trade, store.need)}</p>
+                    <div className="mt-3 flex gap-3">
+                      <button type="button" onClick={() => setNote(suggest(pro.trade, store.need) ?? "")} className="text-signal">
+                        Use this
+                      </button>
+                      <button type="button" onClick={() => setDraftOn(false)}>
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {["Ring", "Text on arrival", "Gate code"].map((a) => (
                     <button key={a} type="button" onClick={() => setArrive(a)} className={`px-3 py-2 text-sm ${arrive === a ? "bg-ink text-paper" : "border border-line"}`}>
@@ -222,7 +250,7 @@ export function Profile() {
                   <div className="flex justify-between gap-4"><dt className="text-mist">When</dt><dd>{liveSlot.label}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-mist">Where</dt><dd>14 Birch Lane</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-mist">Arrival</dt><dd>{arrive}</dd></div>
-                  <div className="flex justify-between gap-4 text-base"><dt>Price</dt><dd className="num">{money(job.price)}</dd></div>
+                  <div className="flex justify-between gap-4 text-base"><dt>Price</dt><dd className="num">{money(price)}</dd></div>
                 </dl>
                 <p className="mt-4 text-sm leading-relaxed">Free until 6pm the day before. Inside that, the trip fee stands.</p>
                 <button type="button" onClick={confirm} className="mt-5 min-h-12 w-full bg-signal text-paper">
@@ -252,8 +280,8 @@ export function Profile() {
                 <button type="button" onClick={ics} className="mt-5 min-h-12 border border-ink px-4 text-sm">
                   Add to your calendar
                 </button>
-                <button type="button" onClick={() => navigate("/")} className="ml-3 min-h-12 text-sm text-signal">
-                  Back to Birch
+                <button type="button" onClick={() => navigate(`/job/${booking.id}`)} className="ml-3 min-h-12 text-sm text-signal">
+                  Open the job
                 </button>
               </div>
             )}
@@ -262,4 +290,12 @@ export function Profile() {
       )}
     </div>
   );
+}
+
+function suggest(trade: string, need: string) {
+  const q = need.toLowerCase();
+  if (trade === "repairs" && /sink|clog|leak/.test(q)) return "Kitchen sink is slow and then full. The disposal was not touched.";
+  if (trade === "pets" && /dog|walk|puppy/.test(q)) return "Thursday walk, the usual loop. A text when you turn toward home.";
+  if (trade === "cleaning" && /clean|house/.test(q)) return "The usual rooms. Please skip the perfume.";
+  return "";
 }

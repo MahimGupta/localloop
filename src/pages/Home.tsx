@@ -1,23 +1,52 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { pros, tradeFromWords, trades } from "../data";
+import { money, pros, tradeById, tradeFromWords, trades, type Pro } from "../data";
+import { reducedMotion } from "../motion";
 import { useStore } from "../store";
+
+type Hit = { id: string; reasons: string[] };
 
 export function Home() {
   const navigate = useNavigate();
-  const { bookings, saved } = useStore();
+  const store = useStore();
+  const { bookings, saved } = store;
   const [q, setQ] = useState("");
+  const [stage, setStage] = useState(0);
+  const [hits, setHits] = useState<Hit[] | null>(null);
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const free = pros.filter((p) => p.today).slice(0, 3);
-  const past = bookings.find((b) => b.status === "done");
-  const upcoming = bookings.filter((b) => b.status !== "done");
+  const unreviewed = bookings.find((b) => b.mine && b.status === "done" && !b.review);
+  const upcoming = bookings.filter((b) => b.mine && b.status !== "done");
   const savedPro = pros.find((p) => saved.includes(p.id));
+
+  useEffect(() => {
+    if (stage === 0 || stage >= 3) return;
+    const t = window.setTimeout(() => setStage((s) => s + 1), reducedMotion() ? 0 : 520);
+    return () => window.clearTimeout(t);
+  }, [stage]);
 
   function go(e: FormEvent) {
     e.preventDefault();
-    const trade = tradeFromWords(q);
-    if (trade) navigate(`/t/${trade}`);
+    const text = q.trim();
+    if (!text) return;
+    store.setNeed(text);
+    const trade = tradeFromWords(text);
+    const oneWord = text.split(/\s+/).length === 1;
+    if (trade && oneWord) {
+      setStage(0);
+      setHits(null);
+      navigate(`/t/${trade}`);
+      return;
+    }
+    if (!trade) {
+      setHits([]);
+      setStage(3);
+      return;
+    }
+    const people = [...pros].filter((p) => p.trade === trade).sort((a, b) => Number(b.today) - Number(a.today) || a.distance - b.distance).slice(0, 3);
+    setHits(people.map((p) => ({ id: p.id, reasons: reasonsFor(p, text, store.priceOf(p.id, p.jobs[0].name, p.jobs[0].price)) })));
+    setStage(1);
   }
 
   return (
@@ -25,7 +54,6 @@ export function Home() {
       <div className="mx-auto max-w-5xl px-5 py-8 lg:px-10 lg:py-12">
         <header className="flex items-baseline justify-between">
           <p className="wordmark text-3xl">LocalLoop</p>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-mist">Birch</p>
         </header>
         <h1 className="mt-10 text-6xl leading-[0.9] tracking-tight lg:text-8xl">Birch</h1>
         <p className="mt-3 max-w-md text-lg text-mist">{hello}. Someone nearby is free.</p>
@@ -41,6 +69,28 @@ export function Home() {
             className="mt-2 w-full border border-ink bg-paper px-4 py-4 text-xl outline-none placeholder:text-mist/70"
           />
         </form>
+        {stage > 0 && stage < 3 && (
+          <p className="mt-3 inline-block border border-ink px-3 py-2 text-sm">{["Reading the job", "Who is free", "3 people"][stage - 1]}</p>
+        )}
+        {stage >= 3 && hits && (
+          <div className="mt-4 border-t border-line">
+            {hits.length === 0 && <p className="py-4 text-sm">No one on the plate matches that. Try a trade, or a sink, a walk, a cut.</p>}
+            {hits.map((hit) => {
+              const pro = pros.find((p) => p.id === hit.id);
+              if (!pro) return null;
+              return (
+                <Link key={hit.id} to={`/t/${pro.trade}/${pro.id}`} className="block border-b border-line py-4">
+                  <p className="text-2xl leading-none">{pro.name}</p>
+                  <ul className="mt-2 text-sm text-mist">
+                    {hit.reasons.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </Link>
+              );
+            })}
+          </div>
+        )}
         <div className="mt-8 flex gap-3 overflow-x-auto pb-2">
           {trades.map((t) => (
             <Link key={t.id} to={`/t/${t.id}`} className="w-40 shrink-0">
@@ -54,14 +104,14 @@ export function Home() {
           <section className="mt-10">
             <h2 className="text-[11px] uppercase tracking-[0.18em] text-mist">Coming up</h2>
             <ul className="mt-3">
-              {upcoming.map((b) => {
+              {upcoming.filter((b) => b.mine).map((b) => {
                 const pro = pros.find((p) => p.id === b.proId);
                 return (
                   <li key={b.id} className="flex items-baseline justify-between border-t border-line py-3">
-                    <Link to={`/t/${pro?.trade}/${b.proId}`} className="text-lg">
+                    <Link to={`/job/${b.id}`} className="text-lg">
                       {pro?.name} · {b.job}
                     </Link>
-                    <span className="text-sm text-mist">{b.when}</span>
+                    <span className="text-sm text-mist">{b.status === "way" ? "On the way" : b.when}</span>
                   </li>
                 );
               })}
@@ -78,7 +128,7 @@ export function Home() {
                 <div className="p-4">
                   <p className="text-lg leading-none">{p.name}</p>
                   <p className="mt-2 text-sm">
-                    <span className="num">{p.priceLabel}</span>
+                    <span className="num">{money(store.priceOf(p.id, p.jobs[0].name, p.jobs[0].price))} usual</span>
                     <span className="text-mist"> · {p.next}</span>
                   </p>
                   <p className="mt-1 text-sm text-mist">
@@ -91,7 +141,13 @@ export function Home() {
         </section>
 
         <section className="mt-10 grid gap-4 border-t border-line pt-6 lg:grid-cols-2">
-          {past && (
+          {unreviewed && (
+            <Link to={`/job/${unreviewed.id}`} className="block">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-mist">After the job</p>
+              <p className="mt-2 text-2xl leading-none">What should the next neighbor know about {unreviewed.job.toLowerCase()}?</p>
+            </Link>
+          )}
+          {bookings.some((b) => b.mine && b.status === "done") && (
             <Link to="/t/repairs/elena" className="block">
               <p className="text-[11px] uppercase tracking-[0.18em] text-mist">Elena, again</p>
               <p className="mt-2 text-2xl leading-none">Last time was a kitchen clog. She can come tomorrow at 2:30.</p>
@@ -108,4 +164,13 @@ export function Home() {
       </div>
     </div>
   );
+}
+
+function reasonsFor(pro: Pro, query: string, price: number): string[] {
+  const trade = tradeById(pro.trade);
+  const q = query.toLowerCase();
+  const word = trade?.words.find((w) => q.includes(w));
+  const job = pro.jobs.find((j) => q.includes(j.name.toLowerCase().split(" ")[0])) ?? pro.jobs[0];
+  const near = pro.distance < 1 ? "A short walk." : `${pro.distance.toFixed(1)} miles.`;
+  return [`${trade?.name}, because ${word ? `you said ${word}` : "that is the work"}.`, `${job.name} is on the card, ${money(price)}.`, `${pro.next}. ${near}`];
 }

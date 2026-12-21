@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { Pro } from "../data";
-import { tradeById } from "../data";
+import { money, tradeById } from "../data";
+import { useStore } from "../store";
 
 export function Ticket({
   pro,
@@ -13,6 +14,7 @@ export function Ticket({
   onSelect: () => void;
 }) {
   const trade = tradeById(pro.trade);
+  const price = useStore().priceOf(pro.id, pro.jobs[0].name, pro.jobs[0].price);
   return (
     <article
       id={`pro-${pro.id}`}
@@ -25,7 +27,7 @@ export function Ticket({
         <p className="text-[11px] uppercase tracking-[0.16em] text-mist">{trade?.name}</p>
         <p className="mt-1 text-xl leading-none">{pro.name}</p>
         <p className="mt-2 text-sm">
-          <span className="num">{pro.priceLabel}</span>
+          <span className="num">{money(price)} usual</span>
           <span className="text-mist"> · {pro.next}</span>
         </p>
         <p className="mt-1 text-sm text-mist">
