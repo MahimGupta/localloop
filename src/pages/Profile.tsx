@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { money, proById, tradeById } from "../data";
+import { skins } from "../skin";
 import { useStore, type Booking } from "../store";
 import { spring } from "../motion";
 
@@ -13,6 +14,7 @@ export function Profile() {
   const pro = proById(id);
   const trade = pro ? tradeById(pro.trade) : undefined;
   const store = useStore();
+  const look = skins[store.skin];
   const [open, setOpen] = useState(false);
   const [beat, setBeat] = useState<Beat>("time");
   const [slotId, setSlotId] = useState(pro?.slots.find((s) => !s.gone)?.id ?? "");
@@ -27,7 +29,7 @@ export function Profile() {
       <div className="absolute inset-0 z-30 bg-paper p-6">
         <p>That person is not on the plate.</p>
         <Link to="/" className="mt-4 inline-block text-signal">
-          Back to Birch
+          Back to {look.place}
         </Link>
       </div>
     );
@@ -53,7 +55,7 @@ export function Profile() {
       iso: chosen.iso,
       status: "confirmed",
       note,
-      address: "14 Birch Lane",
+      address: look.lane,
       arrive,
       thread: note.trim() ? [{ from: "resident", text: note.trim() }] : [],
     };
@@ -138,7 +140,7 @@ export function Profile() {
             {localReviews.map((b) => (
               <li key={b.id} className="border-t border-line py-4">
                 <p className="text-sm">
-                  Maya, 14 Birch · {b.job} · {b.review?.stars}
+                  Maya, {look.lane.replace(/^\d+\s/, "")} · {b.job} · {b.review?.stars}
                 </p>
                 <p className="mt-2 leading-relaxed">{b.review?.text}</p>
               </li>
@@ -207,7 +209,7 @@ export function Profile() {
             {beat === "details" && (
               <div className="mt-4">
                 <h2 className="text-3xl tracking-tight">Details</h2>
-                <p className="mt-3 text-sm">14 Birch Lane</p>
+                <p className="mt-3 text-sm">{look.lane}</p>
                 <label className="mt-4 block text-sm text-mist">
                   Anything {pro.name.split(" ")[0]} should know
                   <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full resize-none border border-line bg-paper p-3 text-ink" />
@@ -248,14 +250,14 @@ export function Profile() {
                   <div className="flex justify-between gap-4"><dt className="text-mist">Who</dt><dd>{pro.name}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-mist">What</dt><dd>{job.name}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-mist">When</dt><dd>{liveSlot.label}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-mist">Where</dt><dd>14 Birch Lane</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-mist">Where</dt><dd>{look.lane}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-mist">Arrival</dt><dd>{arrive}</dd></div>
                   <div className="flex justify-between gap-4 text-base"><dt>Price</dt><dd className="num">{money(price)}</dd></div>
                 </dl>
                 <p className="mt-4 text-sm leading-relaxed">Free until 6pm the day before. Inside that, the trip fee stands.</p>
-                <button type="button" onClick={confirm} className="mt-5 min-h-12 w-full bg-signal text-paper">
+                <motion.button type="button" whileTap={{ scale: 0.98 }} onClick={confirm} className="mt-5 min-h-12 w-full bg-signal text-paper">
                   Confirm {liveSlot.label}
-                </button>
+                </motion.button>
                 <p className="mt-3 text-xs text-mist">This preview does not charge a card.</p>
               </div>
             )}
@@ -271,10 +273,16 @@ export function Profile() {
                     <p className="text-mist">{booking.address}</p>
                     <p className="num mt-3 text-lg">{money(booking.price)}</p>
                   </div>
-                  <span className="mt-1 block h-8 w-5" aria-hidden>
+                  <motion.span
+                    className="mt-1 block h-8 w-5"
+                    aria-hidden
+                    initial={{ scale: 1.4, y: -12 }}
+                    animate={{ scale: 1, y: 0 }}
+                    transition={spring}
+                  >
                     <span className="mx-auto block h-3.5 w-3.5 rounded-full bg-signal" />
                     <span className="mx-auto block h-4 w-px bg-ink" />
-                  </span>
+                  </motion.span>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed">{pro.name.split(" ")[0]} has this. A note will come when they are twenty minutes out.</p>
                 <button type="button" onClick={ics} className="mt-5 min-h-12 border border-ink px-4 text-sm">

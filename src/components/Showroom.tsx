@@ -1,11 +1,20 @@
 import { useNavigate } from "react-router-dom";
+import { skins } from "../skin";
 import { useStore } from "../store";
 
 export function Showroom() {
-  const { role, setRole } = useStore();
+  const { role, setRole, skin, setSkin } = useStore();
+  const look = skins[skin];
   const navigate = useNavigate();
   return (
     <div className="fixed right-3 top-3 z-50 flex items-center border border-ink bg-paper text-sm">
+      <button
+        type="button"
+        onClick={() => setSkin(skin === "birch" ? "harbor" : "birch")}
+        className="px-3 py-2"
+      >
+        {look.place}
+      </button>
       <span className="px-2 text-[10px] uppercase tracking-[0.16em] text-mist">Showroom</span>
       <button
         type="button"

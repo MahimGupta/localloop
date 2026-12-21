@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { money, pros, tradeById, tradeFromWords, trades, type Pro } from "../data";
 import { reducedMotion } from "../motion";
+import { skins } from "../skin";
 import { useStore } from "../store";
 
 type Hit = { id: string; reasons: string[] };
@@ -9,6 +10,7 @@ type Hit = { id: string; reasons: string[] };
 export function Home() {
   const navigate = useNavigate();
   const store = useStore();
+  const look = skins[store.skin];
   const { bookings, saved } = store;
   const [q, setQ] = useState("");
   const [stage, setStage] = useState(0);
@@ -53,9 +55,9 @@ export function Home() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-5xl px-5 py-8 lg:px-10 lg:py-12">
         <header className="flex items-baseline justify-between">
-          <p className="wordmark text-3xl">LocalLoop</p>
+          <p className="wordmark text-3xl">{look.word}</p>
         </header>
-        <h1 className="mt-10 text-6xl leading-[0.9] tracking-tight lg:text-8xl">Birch</h1>
+        <h1 className="mt-10 text-6xl leading-[0.9] tracking-tight lg:text-8xl">{look.place}</h1>
         <p className="mt-3 max-w-md text-lg text-mist">{hello}. Someone nearby is free.</p>
         <form onSubmit={go} className="mt-8">
           <label className="block text-[11px] uppercase tracking-[0.16em] text-mist" htmlFor="need">

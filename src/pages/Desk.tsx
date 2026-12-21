@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { money, proById } from "../data";
 import { useEase } from "../ease";
+import { skins } from "../skin";
 import { useStore, type Booking } from "../store";
 
 const week = [
@@ -15,6 +16,7 @@ const week = [
 
 export function Desk() {
   const store = useStore();
+  const look = skins[store.skin];
   const elena = proById("elena")!;
   const mine = store.bookings.filter((b) => b.proId === "elena");
   const live = mine.filter((b) => b.status === "confirmed" || b.status === "way");
@@ -25,7 +27,7 @@ export function Desk() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-3xl px-5 py-8 lg:px-10">
-        <p className="wordmark text-3xl">LocalLoop</p>
+        <p className="wordmark text-3xl">{look.word}</p>
         <p className="mt-8 text-[11px] uppercase tracking-[0.18em] text-mist">Elena Varga · Repairs</p>
         <h1 className="mt-2 text-6xl leading-none tracking-tight">Today</h1>
 
@@ -111,7 +113,7 @@ export function Desk() {
 
         <section className="mt-12">
           <h2 className="text-[11px] uppercase tracking-[0.18em] text-mist">Price card</h2>
-          <p className="mt-2 text-sm text-mist">What you save here is what Birch sees.</p>
+          <p className="mt-2 text-sm text-mist">What you save here is what {look.place} sees.</p>
           <ul className="mt-4">
             {elena.jobs.map((j) => (
               <PriceRow key={j.name} name={j.name} fallback={j.price} />

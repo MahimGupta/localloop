@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Outlet, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { pros, tradeById, type Pro } from "../data";
+import { pros, proById, tradeById, type Pro } from "../data";
 import { Plate } from "../components/Plate";
 import { Ticket } from "../components/Ticket";
 import { spring } from "../motion";
+import { useStore } from "../store";
 
 type Sort = "next" | "near" | "rating" | "price";
 type Detent = "peek" | "half" | "full";
@@ -28,6 +29,10 @@ export function Trade() {
   const { trade = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const meta = tradeById(trade);
+  const store = useStore();
+  const way = store.bookings.find((b) => b.status === "way");
+  const wayPro = way ? proById(way.proId) : undefined;
+  const route = wayPro && wayPro.trade === trade ? { x: wayPro.x, y: wayPro.y } : null;
   const radius = Number(params.get("r") || 2);
   const sort = (params.get("sort") as Sort) || "next";
   const licensed = params.get("lic") === "1";
@@ -101,7 +106,7 @@ export function Trade() {
   return (
     <div className="relative h-full lg:grid lg:grid-cols-[1.15fr_0.85fr]">
       <Plate
-        pros={list}
+        pros={route && wayPro && !list.some((p) => p.id === wayPro.id) ? [...list, wayPro] : list}
         selected={selected}
         onSelect={(id) => {
           setSelected(id);
@@ -109,6 +114,7 @@ export function Trade() {
         }}
         radius={radius}
         setRadius={(n) => setParam("r", n === 2 ? null : String(n))}
+        route={route}
       />
       <div className="hidden min-h-0 lg:block">{sheet}</div>
       <motion.div

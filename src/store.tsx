@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { SkinId } from "./skin";
 
 export type Status = "requested" | "offered" | "confirmed" | "way" | "done";
 
@@ -23,6 +24,7 @@ export type Booking = {
 
 type Saved = {
   role: "maya" | "elena";
+  skin: SkinId;
   saved: string[];
   bookings: Booking[];
   prices: Record<string, number>;
@@ -33,6 +35,7 @@ const KEY = "localloop-v2";
 
 const seed: Saved = {
   role: "maya",
+  skin: "birch",
   saved: ["sam"],
   need: "",
   prices: {},
@@ -81,7 +84,7 @@ function load(): Saved {
     if (!raw) return seed;
     const parsed = JSON.parse(raw) as Saved;
     if (!parsed.bookings?.length) return seed;
-    return { ...seed, ...parsed, prices: parsed.prices ?? {} };
+    return { ...seed, ...parsed, prices: parsed.prices ?? {}, skin: parsed.skin ?? "birch" };
   } catch {
     return seed;
   }
@@ -89,6 +92,7 @@ function load(): Saved {
 
 type Store = Saved & {
   setRole: (role: "maya" | "elena") => void;
+  setSkin: (skin: SkinId) => void;
   setNeed: (need: string) => void;
   toggleSaved: (id: string) => void;
   addBooking: (b: Booking) => void;
@@ -110,22 +114,25 @@ function keyOf(proId: string, job: string) {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const initial = useMemo(load, []);
   const [role, setRole] = useState(initial.role);
+  const [skin, setSkin] = useState<SkinId>(initial.skin ?? "birch");
   const [saved, setSaved] = useState(initial.saved);
   const [bookings, setBookings] = useState(initial.bookings);
   const [prices, setPrices] = useState(initial.prices);
   const [need, setNeed] = useState(initial.need);
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify({ role, saved, bookings, prices, need }));
-  }, [role, saved, bookings, prices, need]);
+    localStorage.setItem(KEY, JSON.stringify({ role, skin, saved, bookings, prices, need }));
+  }, [role, skin, saved, bookings, prices, need]);
 
   const value: Store = {
     role,
+    skin,
     saved,
     bookings,
     prices,
     need,
     setRole,
+    setSkin,
     setNeed,
     toggleSaved: (id) => setSaved((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])),
     addBooking: (b) => setBookings((list) => [b, ...list]),

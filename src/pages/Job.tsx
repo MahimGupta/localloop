@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { money, proById } from "../data";
+import { skins } from "../skin";
 import { useStore } from "../store";
 
 const words: Record<string, string> = {
@@ -14,6 +15,7 @@ const words: Record<string, string> = {
 export function Job() {
   const { id = "" } = useParams();
   const store = useStore();
+  const look = skins[store.skin];
   const job = store.bookings.find((b) => b.id === id);
   const [stars, setStars] = useState(5);
   const [text, setText] = useState("");
@@ -24,7 +26,7 @@ export function Job() {
       <div className="p-8">
         <p>That job is not on the board.</p>
         <Link to="/" className="mt-4 inline-block text-signal">
-          Back to Birch
+          Back to {look.place}
         </Link>
       </div>
     );
@@ -37,7 +39,7 @@ export function Job() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-xl px-5 py-8">
         <Link to="/" className="text-sm text-mist">
-          Birch
+          {look.place}
         </Link>
         <article className="mt-6 border border-ink p-5">
           <div className="flex items-start justify-between">
@@ -112,6 +114,12 @@ export function Job() {
         )}
 
         {job.review && <p className="mt-6 text-sm leading-relaxed">You wrote: {job.review.text}</p>}
+
+        {job.status === "way" && pro && (
+          <Link to={`/t/${pro.trade}`} className="mt-6 inline-block text-signal">
+            See the route on the plate
+          </Link>
+        )}
 
         {job.status === "done" && pro && (
           <Link to={`/t/${pro.trade}/${pro.id}`} className="mt-6 inline-block text-signal">
