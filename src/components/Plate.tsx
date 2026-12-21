@@ -96,7 +96,7 @@ export function Plate({
       </div>
       <div className="absolute left-4 top-4 z-10 flex items-center gap-2 text-[12px] text-paper">
         <Link to="/" className="border border-paper/30 bg-plate/80 px-3 py-2">
-          {look.place}
+          {look.neighborhood}, {look.city}
         </Link>
         <div className="flex border border-paper/30 bg-plate/80">
           {[1, 2, 5].map((n) => (
@@ -112,7 +112,7 @@ export function Plate({
         </div>
       </div>
       <p className="absolute bottom-4 left-4 z-10 text-[11px] uppercase tracking-[0.18em] text-paper/70">
-        Within {radius === 1 ? "a short walk" : `${radius} miles`} of {look.place}
+        Within {radius === 1 ? "a short walk" : `${radius} miles`} of home in {look.neighborhood}, {look.city}
         {route ? " · on the way" : ""}
       </p>
     </div>

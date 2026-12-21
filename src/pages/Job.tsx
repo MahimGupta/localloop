@@ -117,7 +117,7 @@ export function Job() {
 
         {job.status === "way" && pro && (
           <Link to={`/t/${pro.trade}`} className="mt-6 inline-block text-signal">
-            See the route on the plate
+            See the route on the map
           </Link>
         )}
 

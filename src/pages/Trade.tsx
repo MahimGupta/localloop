@@ -6,6 +6,7 @@ import { Plate } from "../components/Plate";
 import { Ticket } from "../components/Ticket";
 import { spring } from "../motion";
 import { useStore } from "../store";
+import { skins } from "../skin";
 
 type Sort = "next" | "near" | "rating" | "price";
 type Detent = "peek" | "half" | "full";
@@ -30,6 +31,7 @@ export function Trade() {
   const [params, setParams] = useSearchParams();
   const meta = tradeById(trade);
   const store = useStore();
+  const look = skins[store.skin];
   const way = store.bookings.find((b) => b.status === "way");
   const wayPro = way ? proById(way.proId) : undefined;
   const route = wayPro && wayPro.trade === trade ? { x: wayPro.x, y: wayPro.y } : null;
@@ -69,7 +71,9 @@ export function Trade() {
     <div className="flex h-full min-h-0 flex-col bg-paper">
       <div className="border-b border-line px-4 py-4">
         <h1 className="text-4xl tracking-tight">{meta?.name ?? "Nearby"}</h1>
-        <p className="mt-1 text-sm text-mist">{list.length} nearby</p>
+        <p className="mt-1 text-sm text-mist">
+          {list.length} in {look.neighborhood}, {look.city}
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <select
             aria-label="Sort"

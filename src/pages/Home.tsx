@@ -15,8 +15,6 @@ export function Home() {
   const [q, setQ] = useState("");
   const [stage, setStage] = useState(0);
   const [hits, setHits] = useState<Hit[] | null>(null);
-  const hour = new Date().getHours();
-  const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const free = pros.filter((p) => p.today).slice(0, 3);
   const unreviewed = bookings.find((b) => b.mine && b.status === "done" && !b.review);
   const upcoming = bookings.filter((b) => b.mine && b.status !== "done");
@@ -57,8 +55,11 @@ export function Home() {
         <header className="flex items-baseline justify-between">
           <p className="wordmark text-3xl">{look.word}</p>
         </header>
-        <h1 className="mt-10 text-6xl leading-[0.9] tracking-tight lg:text-8xl">{look.place}</h1>
-        <p className="mt-3 max-w-md text-lg text-mist">{hello}. Someone nearby is free.</p>
+        <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-mist">{look.city}</p>
+        <h1 className="mt-2 max-w-3xl text-5xl leading-[0.95] tracking-tight lg:text-7xl">Find help in {look.neighborhood}</h1>
+        <p className="mt-4 max-w-lg text-lg text-mist">
+          {look.neighborhood} is a neighborhood in {look.city}. People who live here book the plumber, the cleaner, or the dog walker who already works these blocks. The price and the next open time are on the card.
+        </p>
         <form onSubmit={go} className="mt-8">
           <label className="block text-[11px] uppercase tracking-[0.16em] text-mist" htmlFor="need">
             What do you need
@@ -76,7 +77,7 @@ export function Home() {
         )}
         {stage >= 3 && hits && (
           <div className="mt-4 border-t border-line">
-            {hits.length === 0 && <p className="py-4 text-sm">No one on the plate matches that. Try a trade, or a sink, a walk, a cut.</p>}
+            {hits.length === 0 && <p className="py-4 text-sm">Nobody in {look.neighborhood} does that. Try a sink, a walk, or a haircut.</p>}
             {hits.map((hit) => {
               const pro = pros.find((p) => p.id === hit.id);
               if (!pro) return null;

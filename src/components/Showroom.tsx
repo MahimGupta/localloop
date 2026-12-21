@@ -11,9 +11,10 @@ export function Showroom() {
       <button
         type="button"
         onClick={() => setSkin(skin === "birch" ? "harbor" : "birch")}
+        aria-label={`Sample city ${look.city}. Click to switch.`}
         className="px-3 py-2"
       >
-        {look.place}
+        {look.city}
       </button>
       <span className="px-2 text-[10px] uppercase tracking-[0.16em] text-mist">Showroom</span>
       <button

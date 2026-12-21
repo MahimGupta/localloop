@@ -27,7 +27,7 @@ export function Profile() {
   if (!pro || !trade) {
     return (
       <div className="absolute inset-0 z-30 bg-paper p-6">
-        <p>That person is not on the plate.</p>
+        <p>That person doesn’t work in this neighborhood.</p>
         <Link to="/" className="mt-4 inline-block text-signal">
           Back to {look.place}
         </Link>
