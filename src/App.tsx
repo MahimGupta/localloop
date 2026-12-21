@@ -25,7 +25,7 @@ export default function App() {
         <Look />
         <LayoutGroup>
           <Showroom />
-          <div className="h-full">
+          <div className="h-full pl-3">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/desk" element={<Desk />} />

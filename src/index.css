@@ -47,26 +47,38 @@ select {
 }
 
 #root {
-  box-shadow: inset 16px 0 0 var(--color-signal);
+  box-shadow: inset 8px 0 0 var(--color-signal);
 }
 
 .display {
   font-family: "Syne", ui-sans-serif, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.82;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
 }
 
 .film {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 8px;
+  padding: 4px 4px 16px;
 }
 
 .film a {
+  position: relative;
+  height: 280px;
+  width: min(72vw, 280px);
+  flex: 0 0 auto;
   scroll-snap-align: start;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .film a {
+    height: 420px;
+    width: 300px;
+  }
 }
 
 .wordmark {

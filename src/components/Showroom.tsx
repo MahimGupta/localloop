@@ -7,7 +7,7 @@ export function Showroom() {
   const look = skins[skin];
   const navigate = useNavigate();
   return (
-    <div className="fixed right-3 top-3 z-50 flex items-center border border-ink bg-paper text-sm">
+    <div className="fixed inset-x-3 top-3 z-50 flex items-center justify-end border border-ink bg-paper text-sm sm:inset-x-auto sm:right-3">
       <button
         type="button"
         onClick={() => setSkin(skin === "birch" ? "harbor" : "birch")}
