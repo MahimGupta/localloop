@@ -70,7 +70,7 @@ export function Trade() {
   const sheet = (
     <div className="flex h-full min-h-0 flex-col bg-paper">
       <div className="border-b border-line px-4 py-4">
-        <h1 className="text-4xl tracking-tight">{meta?.name ?? "Nearby"}</h1>
+        <h1 className="display text-5xl">{meta?.name ?? "Nearby"}</h1>
         <p className="mt-1 text-sm text-mist">
           {list.length} in {look.neighborhood}, {look.city}
         </p>
